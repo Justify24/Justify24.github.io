@@ -89,6 +89,7 @@ export interface CertificationItem {
   badgeSecondary: string
   details?: string[]
   pdfPath?: string
+  proofLabel?: string
 }
 
 export interface CapabilityItem {
@@ -560,11 +561,19 @@ export const CERTIFICATIONS: CertificationItem[] = [
   {
     id: 'toeic',
     category: 'SERTIFIKASI BAHASA INGGRIS',
-    title: 'TOEIC (Test of English for International Communication)',
-    issuer: 'ETS · English Proficiency',
-    period: 'Skor Terverifikasi',
+    title: 'TOEIC Listening & Reading (ETS · ITC Indonesia)',
+    issuer: 'ETS · ITC Indonesia',
+    period: 'Berlaku Jul 2025 – Jul 2027',
+    credentialId: 'Result No. 1801926 · Test Date 16 Jul 2025',
     badgePrimary: 'SCORE 595',
-    badgeSecondary: 'Intermediate',
+    badgeSecondary: 'CEFR B1 · Intermediate',
+    details: [
+      'Listening: 320 (CEFR B1)',
+      'Reading: 275 (CEFR B1)',
+      'Independent User',
+    ],
+    pdfPath: '/sertifikat-toeic-595.jpg',
+    proofLabel: 'Lihat Bukti Skor TOEIC ↗',
   },
 ]
 

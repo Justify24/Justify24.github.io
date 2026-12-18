@@ -302,7 +302,7 @@ const tabs: { id: CvTabId; label: string; count: string }[] = [
                 rel="noreferrer"
                 class="type-mono-meta text-xs font-medium text-signal-aa underline underline-offset-4 hover:text-ink"
               >
-                Lihat Sertifikat Asli (PDF) ↗
+                {{ cert.proofLabel ?? 'Lihat Sertifikat Asli (PDF) ↗' }}
               </a>
             </div>
           </article>
