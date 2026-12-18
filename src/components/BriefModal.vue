@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { PROFILE } from '@/data/portfolio'
 import OffsetGridButton from './OffsetGridButton.vue'
 
@@ -17,8 +17,21 @@ const name = ref('')
 const email = ref('')
 const scope = ref('')
 const notes = ref('')
+const honey = ref('')
+const isSubmitting = ref(false)
 const errorMsg = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
+
+const whatsappPrefillUrl = computed(() => {
+  const parts = [
+    `Halo ${PROFILE.fullName}, saya ${name.value.trim() || 'pengunjung website'}.`,
+    `Topik: ${scope.value || 'Pengembangan Web Full-Stack'}.`,
+  ]
+  if (notes.value.trim()) {
+    parts.push(`Catatan: ${notes.value.trim()}`)
+  }
+  return `${PROFILE.whatsappUrl}?text=${encodeURIComponent(parts.join('\n'))}`
+})
 
 watch(
   () => props.open,
@@ -26,6 +39,8 @@ watch(
     document.body.style.overflow = isOpen ? 'hidden' : ''
     if (isOpen) {
       errorMsg.value = ''
+      honey.value = ''
+      isSubmitting.value = false
       scope.value = props.initialScope || 'Pengembangan Web Full-Stack'
       requestAnimationFrame(() => nameInputRef.value?.focus())
     }
@@ -36,22 +51,67 @@ function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape' && props.open) emit('close')
 }
 
-function handleSubmit() {
-  if (!name.value.trim()) {
+async function handleSubmit() {
+  if (isSubmitting.value) return
+
+  if (honey.value.trim()) {
+    emit('close')
+    return
+  }
+
+  const trimmedName = name.value.trim()
+  const trimmedEmail = email.value.trim()
+  const trimmedNotes = notes.value.trim() || '(Tidak ada catatan tambahan)'
+
+  if (!trimmedName) {
     errorMsg.value = 'Masukkan nama Anda terlebih dahulu.'
     return
   }
-  if (!email.value.trim() || !email.value.includes('@')) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
     errorMsg.value = 'Masukkan alamat email yang valid.'
     return
   }
-  const summary = `Pesan dari ${name.value.trim()} (${scope.value}) tersimpan. Anda juga bisa menghubungi langsung via ${PROFILE.email}.`
-  name.value = ''
-  email.value = ''
-  notes.value = ''
+
   errorMsg.value = ''
-  emit('submitted', summary)
-  emit('close')
+  isSubmitting.value = true
+
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: trimmedName,
+        email: trimmedEmail,
+        _replyto: trimmedEmail,
+        _subject: `[Portofolio] ${scope.value} — ${trimmedName}`,
+        topik: scope.value,
+        pesan: trimmedNotes,
+        _template: 'table',
+        _captcha: 'false',
+        _honey: '',
+      }),
+    })
+
+    const data = (await res.json().catch(() => null)) as { success?: boolean | string } | null
+    if (!res.ok || data?.success === false || data?.success === 'false') {
+      throw new Error('Request failed')
+    }
+
+    name.value = ''
+    email.value = ''
+    notes.value = ''
+    errorMsg.value = ''
+    emit('submitted', `Pesan dari ${trimmedName} berhasil dikirim ke ${PROFILE.email}. Terima kasih!`)
+    emit('close')
+  } catch {
+    errorMsg.value =
+      'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 onMounted(() => {
@@ -117,6 +177,15 @@ onUnmounted(() => {
           </div>
 
           <form class="mt-5 space-y-4" novalidate @submit.prevent="handleSubmit">
+            <input
+              v-model="honey"
+              type="text"
+              name="_honey"
+              tabindex="-1"
+              autocomplete="off"
+              class="hidden"
+              aria-hidden="true"
+            />
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label for="brief-name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide">
@@ -200,8 +269,24 @@ onUnmounted(() => {
               {{ errorMsg }}
             </p>
 
-            <div class="pt-2">
-              <OffsetGridButton label="Kirim Pesan" variant="dark" @click="handleSubmit" />
+            <div class="space-y-3 pt-2">
+              <div :class="{ 'pointer-events-none opacity-60': isSubmitting }">
+                <OffsetGridButton
+                  :label="isSubmitting ? 'Mengirim Pesan…' : 'Kirim Pesan'"
+                  variant="dark"
+                  @click="handleSubmit"
+                />
+              </div>
+              <div class="text-right">
+                <a
+                  :href="whatsappPrefillUrl"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="type-mono-meta text-xs text-secondary-aa underline underline-offset-4 hover:text-signal-aa"
+                >
+                  Atau kirim langsung via WhatsApp ↗
+                </a>
+              </div>
             </div>
           </form>
         </div>
