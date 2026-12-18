@@ -13,14 +13,59 @@ const emit = defineEmits<{
   submitted: [summary: string]
 }>()
 
+const MAX_NAME_LEN = 100
+const MAX_EMAIL_LEN = 254
+const MAX_SCOPE_LEN = 120
+const MAX_NOTES_LEN = 2000
+const MIN_FILL_MS = 2000
+const COOLDOWN_MS = 60_000
+const REQUEST_TIMEOUT_MS = 15_000
+const COOLDOWN_STORAGE_KEY = 'mf-brief-last-sent'
+
 const name = ref('')
 const email = ref('')
 const scope = ref('')
 const notes = ref('')
-const honey = ref('')
+const botcheck = ref(false)
 const isSubmitting = ref(false)
 const errorMsg = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
+let openedAt = 0
+
+function sanitizeSingleLine(value: string, maxLen: number): string {
+  return value
+    .replace(/[\r\n\x00-\x1F\x7F]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen)
+}
+
+function sanitizeMultiline(value: string, maxLen: number): string {
+  return value
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim()
+    .slice(0, maxLen)
+}
+
+function getRemainingCooldownSeconds(): number {
+  try {
+    const raw = localStorage.getItem(COOLDOWN_STORAGE_KEY)
+    const lastSent = raw ? Number(raw) : 0
+    if (!Number.isFinite(lastSent) || lastSent <= 0) return 0
+    const remainingMs = COOLDOWN_MS - (Date.now() - lastSent)
+    return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0
+  } catch {
+    return 0
+  }
+}
+
+function recordSuccessfulSend(): void {
+  try {
+    localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now()))
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
 
 const whatsappPrefillUrl = computed(() => {
   const parts = [
@@ -38,8 +83,9 @@ watch(
   (isOpen) => {
     document.body.style.overflow = isOpen ? 'hidden' : ''
     if (isOpen) {
+      openedAt = Date.now()
       errorMsg.value = ''
-      honey.value = ''
+      botcheck.value = false
       isSubmitting.value = false
       scope.value = props.initialScope || 'Pengembangan Web Full-Stack'
       requestAnimationFrame(() => nameInputRef.value?.focus())
@@ -54,20 +100,35 @@ function onKeyDown(e: KeyboardEvent) {
 async function handleSubmit() {
   if (isSubmitting.value) return
 
-  if (honey.value.trim()) {
+  if (botcheck.value) {
     emit('close')
     return
   }
 
-  const trimmedName = name.value.trim()
-  const trimmedEmail = email.value.trim()
-  const trimmedNotes = notes.value.trim() || '(Tidak ada catatan tambahan)'
-
-  if (!trimmedName) {
-    errorMsg.value = 'Masukkan nama Anda terlebih dahulu.'
+  if (openedAt > 0 && Date.now() - openedAt < MIN_FILL_MS) {
+    errorMsg.value = 'Pengiriman terlalu cepat. Mohon periksa kembali data Anda lalu kirim ulang.'
     return
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+
+  const remainingSec = getRemainingCooldownSeconds()
+  if (remainingSec > 0) {
+    errorMsg.value = `Mohon tunggu ${remainingSec} detik sebelum mengirim pesan berikutnya.`
+    return
+  }
+
+  const trimmedName = sanitizeSingleLine(name.value, MAX_NAME_LEN)
+  const trimmedEmail = sanitizeSingleLine(email.value, MAX_EMAIL_LEN)
+  const trimmedScope = sanitizeSingleLine(scope.value, MAX_SCOPE_LEN) || 'Pengembangan Web Full-Stack'
+  const trimmedNotes = sanitizeMultiline(notes.value, MAX_NOTES_LEN) || '(Tidak ada catatan tambahan)'
+
+  if (trimmedName.length < 2) {
+    errorMsg.value = 'Masukkan nama Anda terlebih dahulu (minimal 2 karakter).'
+    return
+  }
+  if (
+    trimmedEmail.length > MAX_EMAIL_LEN ||
+    !/^[^\s@<>()[\]\\,;:"']+@[^\s@<>()[\]\\,;:"']+\.[^\s@<>()[\]\\,;:"']{2,}$/.test(trimmedEmail)
+  ) {
     errorMsg.value = 'Masukkan alamat email yang valid.'
     return
   }
@@ -75,56 +136,69 @@ async function handleSubmit() {
   errorMsg.value = ''
   isSubmitting.value = true
 
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
   try {
-    const formData = new FormData()
-    formData.append('name', trimmedName)
-    formData.append('email', trimmedEmail)
-    formData.append('_replyto', trimmedEmail)
-    formData.append('_subject', `[Portofolio] ${scope.value} — ${trimmedName}`)
-    formData.append('topik', scope.value)
-    formData.append('pesan', trimmedNotes)
-    formData.append('_template', 'table')
-    formData.append('_captcha', 'false')
-    formData.append('_honey', '')
+    const payload: Record<string, string | boolean> = {
+      access_key: PROFILE.web3formsAccessKey,
+      subject: `[Portofolio] ${trimmedScope} — ${trimmedName}`,
+      from_name: `${trimmedName} via Portofolio`,
+      name: trimmedName,
+      email: trimmedEmail,
+      replyto: trimmedEmail,
+      topik: trimmedScope,
+      message: trimmedNotes,
+      botcheck: botcheck.value,
+    }
     if (typeof window !== 'undefined') {
-      formData.append('_url', window.location.href)
+      payload.sumber_halaman = window.location.href
     }
 
-    const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+    const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: {
+        'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: formData,
+      body: JSON.stringify(payload),
+      signal: controller.signal,
     })
 
     const data = (await res.json().catch(() => null)) as {
-      success?: boolean | string
+      success?: boolean
       message?: string
+      body?: { message?: string }
     } | null
-    if (!res.ok || data?.success === false || data?.success === 'false') {
-      const msg = data?.message ?? ''
-      if (/activat/i.test(msg)) {
-        errorMsg.value = `Email aktivasi FormSubmit sudah dikirim ke ${PROFILE.email}. Silakan cek inbox/Spam lalu klik "Activate Form", setelah itu coba kirim lagi.`
-      } else if (msg) {
-        errorMsg.value = `Gagal mengirim pesan (${msg}). Silakan coba lagi atau kirim langsung via Email / WhatsApp.`
-      } else {
-        errorMsg.value =
-          'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
-      }
+    if (res.status === 429) {
+      errorMsg.value =
+        'Terlalu banyak percobaan pengiriman. Silakan tunggu beberapa menit lalu coba lagi.'
+      return
+    }
+    if (!res.ok || data?.success !== true) {
+      const msg = data?.message || data?.body?.message || ''
+      errorMsg.value = msg
+        ? `Gagal mengirim pesan (${msg}). Silakan coba lagi atau kirim langsung via Email / WhatsApp.`
+        : 'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
       return
     }
 
+    recordSuccessfulSend()
     name.value = ''
     email.value = ''
     notes.value = ''
     errorMsg.value = ''
     emit('submitted', `Pesan dari ${trimmedName} berhasil dikirim ke ${PROFILE.email}. Terima kasih!`)
     emit('close')
-  } catch {
-    errorMsg.value =
-      'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      errorMsg.value = 'Waktu koneksi habis. Periksa koneksi internet Anda lalu coba lagi.'
+    } else {
+      errorMsg.value =
+        'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
+    }
   } finally {
+    window.clearTimeout(timeoutId)
     isSubmitting.value = false
   }
 }
@@ -184,7 +258,7 @@ onUnmounted(() => {
             <a
               :href="PROFILE.whatsappUrl"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               class="border border-hairline bg-surface px-3 py-1.5 text-ink no-underline hover:border-ink"
             >
               WHATSAPP: {{ PROFILE.phoneDisplay }} ↗
@@ -193,12 +267,13 @@ onUnmounted(() => {
 
           <form class="mt-5 space-y-4" novalidate @submit.prevent="handleSubmit">
             <input
-              v-model="honey"
-              type="text"
-              name="_honey"
+              v-model="botcheck"
+              type="checkbox"
+              name="botcheck"
               tabindex="-1"
               autocomplete="off"
               class="hidden"
+              style="display: none"
               aria-hidden="true"
             />
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -212,6 +287,7 @@ onUnmounted(() => {
                   v-model="name"
                   name="name"
                   type="text"
+                  :maxlength="MAX_NAME_LEN"
                   autocomplete="name"
                   placeholder="Nama lengkap…"
                   class="w-full border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45"
@@ -227,6 +303,7 @@ onUnmounted(() => {
                   v-model="email"
                   name="email"
                   type="email"
+                  :maxlength="MAX_EMAIL_LEN"
                   autocomplete="email"
                   spellcheck="false"
                   placeholder="email@perusahaan.com…"
@@ -267,14 +344,20 @@ onUnmounted(() => {
             </div>
 
             <div>
-              <label for="brief-notes" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide">
-                Catatan Singkat
-              </label>
+              <div class="mb-1.5 flex items-center justify-between gap-2">
+                <label for="brief-notes" class="block text-xs font-semibold uppercase tracking-wide">
+                  Catatan Singkat
+                </label>
+                <span class="type-mono-meta text-[11px] text-secondary-aa tabular-nums">
+                  {{ notes.length }}/{{ MAX_NOTES_LEN }}
+                </span>
+              </div>
               <textarea
                 id="brief-notes"
                 v-model="notes"
                 name="notes"
                 rows="3"
+                :maxlength="MAX_NOTES_LEN"
                 placeholder="Ceritakan posisi, proyek, atau jadwal diskusi…"
                 class="w-full resize-y border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45"
               />
@@ -296,7 +379,7 @@ onUnmounted(() => {
                 <a
                   :href="whatsappPrefillUrl"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   class="type-mono-meta text-xs text-secondary-aa underline underline-offset-4 hover:text-signal-aa"
                 >
                   Atau kirim langsung via WhatsApp ↗

@@ -109,6 +109,7 @@ export const PROFILE = {
   avatarUrl: 'https://avatars.githubusercontent.com/u/115863849?v=4',
   publicReposCount: 61,
   email: 'farhanfareziwork9@gmail.com',
+  web3formsAccessKey: '1797589e-fa6a-4aeb-a0b2-9f49c1d40d8c',
   phoneDisplay: '0895-0588-0430',
   phoneRaw: '089505880430',
   whatsappUrl: 'https://wa.me/6289505880430',
