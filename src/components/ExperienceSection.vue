@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import {
-  CERTIFICATION,
+  CERTIFICATIONS,
   CV_STATS,
   EDUCATIONS,
   EXPERIENCES,
@@ -21,7 +21,7 @@ const tabs: { id: CvTabId; label: string; count: string }[] = [
   { id: 'work', label: 'Pengalaman Kerja & Asdos', count: String(EXPERIENCES.length).padStart(2, '0') },
   { id: 'education', label: 'Pendidikan', count: String(EDUCATIONS.length).padStart(2, '0') },
   { id: 'org', label: 'Organisasi & Panitia', count: String(ORGANIZATIONS.length).padStart(2, '0') },
-  { id: 'skills', label: 'Kemampuan & TOEIC', count: String(SKILLS_GROUPS.length + 1).padStart(2, '0') },
+  { id: 'skills', label: 'Kemampuan & Sertifikasi', count: String(SKILLS_GROUPS.length + CERTIFICATIONS.length).padStart(2, '0') },
 ]
 </script>
 
@@ -248,24 +248,62 @@ const tabs: { id: CvTabId; label: string; count: string }[] = [
             </ul>
           </article>
 
-          <article class="glass-box col-span-2 lg:col-span-4 p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div>
+          <article
+            v-for="cert in CERTIFICATIONS"
+            :key="cert.id"
+            class="glass-box col-span-2 lg:col-span-4 p-5 sm:p-6"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
                 <p class="m-0 type-mono-meta text-xs uppercase text-secondary-aa">
-                  SERTIFIKASI BAHASA
+                  {{ cert.category }}
                 </p>
-                <h3 class="mt-1 mb-0 type-subtitle text-ink">
-                  {{ CERTIFICATION.title }}
+                <h3 class="mt-1 mb-1 type-subtitle text-ink">
+                  {{ cert.title }}
                 </h3>
+                <p class="m-0 text-sm text-ink/85">
+                  {{ cert.issuer }} · {{ cert.period }}
+                </p>
+                <p
+                  v-if="cert.credentialId"
+                  class="m-0 mt-1.5 type-mono-meta text-[11px] text-secondary-aa"
+                >
+                  {{ cert.credentialId }}
+                </p>
               </div>
-              <div class="flex items-center gap-3">
-                <span class="border border-ink bg-ink px-4 py-2 font-display text-lg font-extrabold text-canvas tabular-nums">
-                  SCORE {{ CERTIFICATION.score }}
+              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+                <span class="border border-ink bg-ink px-4 py-2 font-display text-base font-extrabold text-canvas tabular-nums sm:text-lg">
+                  {{ cert.badgePrimary }}
                 </span>
                 <span class="border border-hairline bg-surface px-3 py-2 type-mono-meta text-xs font-medium text-ink">
-                  {{ CERTIFICATION.level }}
+                  {{ cert.badgeSecondary }}
                 </span>
               </div>
+            </div>
+
+            <div
+              v-if="cert.details?.length || cert.pdfPath"
+              class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4"
+            >
+              <ul v-if="cert.details?.length" class="m-0 flex flex-wrap gap-1.5 list-none p-0">
+                <li
+                  v-for="item in cert.details"
+                  :key="item"
+                  class="border border-hairline bg-canvas px-2.5 py-1 text-xs text-ink"
+                >
+                  {{ item }}
+                </li>
+              </ul>
+
+              <a
+                v-if="cert.pdfPath"
+                :href="cert.pdfPath"
+                target="_blank"
+                rel="noreferrer"
+                class="type-mono-meta text-xs font-medium text-signal-aa underline underline-offset-4 hover:text-ink"
+              >
+                Lihat Sertifikat Asli (PDF) ↗
+              </a>
             </div>
           </article>
         </div>

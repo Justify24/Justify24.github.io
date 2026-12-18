@@ -78,6 +78,19 @@ export interface SkillGroup {
   items: string[]
 }
 
+export interface CertificationItem {
+  id: string
+  category: string
+  title: string
+  issuer: string
+  period: string
+  credentialId?: string
+  badgePrimary: string
+  badgeSecondary: string
+  details?: string[]
+  pdfPath?: string
+}
+
 export interface CapabilityItem {
   id: string
   index: string
@@ -101,7 +114,7 @@ export const PROFILE = {
   address: 'Jl. Bogangin 1 No. 14, Kedurus, Karangpilang, Surabaya',
   locationShort: 'Surabaya, Indonesia',
   cvDownloadPath: '/cv-muhammad-farhan.pdf',
-  roleChips: ['Full-Stack Web', 'IoT & Sensor', 'Asdos 5 Matkul UNS'],
+  roleChips: ['Full-Stack Web', 'BNSP Programmer', 'IoT & Sensor', 'Asdos 5 Matkul UNS'],
   heroLead:
     'Full-Stack Web & IoT Developer — lulusan D3 TI UNS (IPK 3.82) dan mahasiswa S1 TI UNESA. Membangun aplikasi React, Laravel, CodeIgniter 4, hingga sistem sensor lapangan.',
   summary:
@@ -525,11 +538,35 @@ export const SKILLS_GROUPS: SkillGroup[] = [
   },
 ]
 
-export const CERTIFICATION = {
-  title: 'TOEIC (Test of English for International Communication)',
-  score: '595',
-  level: 'Intermediate',
-}
+export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    id: 'bnsp-programmer',
+    category: 'SERTIFIKASI KOMPETENSI NASIONAL',
+    title: 'Sertifikat Kompetensi Pemrogram (Programmer) — BNSP',
+    issuer: 'Badan Nasional Sertifikasi Profesi (BNSP) · LSP Universitas Sebelas Maret',
+    period: 'Berlaku Mei 2025 – Mei 2028 (3 Tahun)',
+    credentialId: 'No. Reg. TIK 1847 00000025 2025 · No. 62019 2514 5 00000454 2025',
+    badgePrimary: 'BNSP',
+    badgeSecondary: 'KOMPETEN · 9 UNIT',
+    details: [
+      'Best Practices & Guidelines',
+      'Pemrograman Terstruktur & OOP',
+      'Akses Basis Data',
+      'Debugging & Unit Testing',
+      'Dokumentasi Kode & Library',
+    ],
+    pdfPath: '/sertifikat-bnsp-programmer.pdf',
+  },
+  {
+    id: 'toeic',
+    category: 'SERTIFIKASI BAHASA INGGRIS',
+    title: 'TOEIC (Test of English for International Communication)',
+    issuer: 'ETS · English Proficiency',
+    period: 'Skor Terverifikasi',
+    badgePrimary: 'SCORE 595',
+    badgeSecondary: 'Intermediate',
+  },
+]
 
 export const CAPABILITIES: CapabilityItem[] = [
   {
