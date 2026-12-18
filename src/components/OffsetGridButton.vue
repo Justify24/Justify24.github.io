@@ -147,7 +147,7 @@ function onPointerLeave() {
 
 .offset-btn--dark .offset-btn__panel {
   background-color: var(--ink-primary);
-  color: var(--white);
+  color: var(--bg-canvas);
   border-color: var(--ink-primary);
 }
 

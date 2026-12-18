@@ -140,7 +140,7 @@ onUnmounted(() => {
 @media (hover: hover) and (pointer: fine) {
   .cap-card:hover .cap-card__inner {
     background-color: var(--ink-primary);
-    color: var(--white);
+    color: var(--bg-canvas);
     clip-path: inset(6px round 6px);
     transform: scale(1.015);
   }

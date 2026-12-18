@@ -72,7 +72,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="brief-modal-title"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 sm:p-6"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 sm:p-6"
         @click.self="emit('close')"
       >
         <div class="brief-panel w-full max-w-xl border border-ink bg-canvas p-6 text-ink sm:p-8">
@@ -130,7 +130,7 @@ onUnmounted(() => {
                   type="text"
                   autocomplete="name"
                   placeholder="Nama lengkap…"
-                  class="w-full border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                  class="w-full border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45"
                 />
               </div>
 
@@ -146,7 +146,7 @@ onUnmounted(() => {
                   autocomplete="email"
                   spellcheck="false"
                   placeholder="email@perusahaan.com…"
-                  class="w-full border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                  class="w-full border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45"
                 />
               </div>
             </div>
@@ -159,7 +159,7 @@ onUnmounted(() => {
                 id="brief-scope"
                 v-model="scope"
                 name="scope"
-                class="w-full border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink"
+                class="w-full border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink"
               >
                 <option value="Pengembangan Web Full-Stack">Pengembangan Web Full-Stack</option>
                 <option value="Integrasi IoT & Dashboard">Integrasi IoT &amp; Dashboard</option>
@@ -192,7 +192,7 @@ onUnmounted(() => {
                 name="notes"
                 rows="3"
                 placeholder="Ceritakan posisi, proyek, atau jadwal diskusi…"
-                class="w-full resize-y border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                class="w-full resize-y border border-hairline bg-[var(--surface-input)] px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45"
               />
             </div>
 

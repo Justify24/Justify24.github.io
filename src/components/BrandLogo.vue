@@ -20,13 +20,13 @@ withDefaults(
       fill="none"
     >
       <!-- Chamfered dark monogram tile -->
-      <path d="M0 0H30L40 10V40H0Z" fill="#111110" />
+      <path d="M0 0H30L40 10V40H0Z" fill="var(--ink-primary)" />
       <!-- Precision corner accent -->
-      <rect x="33" y="0" width="7" height="7" fill="#d94f2b" />
+      <rect x="33" y="0" width="7" height="7" fill="var(--accent-signal)" />
       <!-- Geometric MF monogram with generous inner margin -->
       <path
         d="M8 29V12H11.4L15 18.2L18.6 12H22V29H19V18.3L15 24.9L11 18.3V29H8ZM25.5 29V12H33V15H28.5V18.8H32.4V21.7H28.5V29H25.5Z"
-        fill="#f6f5f2"
+        fill="var(--bg-canvas)"
       />
     </svg>
 

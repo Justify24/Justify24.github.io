@@ -64,7 +64,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         :aria-label="`Detail proyek: ${project.title}`"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-3 sm:p-8"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-8"
         @click.self="emit('close')"
       >
         <div

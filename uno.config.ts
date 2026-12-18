@@ -7,12 +7,12 @@ export default defineConfig({
   outputToCssLayers: true,
   theme: {
     colors: {
-      canvas: '#f6f5f2',
-      surface: '#eae8e2',
-      hairline: '#d6d4cd',
-      ink: '#111110',
-      muted: '#686660',
-      signal: '#d94f2b',
+      canvas: 'rgb(var(--rgb-canvas))',
+      surface: 'rgb(var(--rgb-surface))',
+      hairline: 'rgb(var(--rgb-hairline))',
+      ink: 'rgb(var(--rgb-ink))',
+      muted: 'rgb(var(--rgb-muted))',
+      signal: 'rgb(var(--rgb-signal))',
     },
     fontFamily: {
       display: '"Bricolage Grotesque", system-ui, sans-serif',
