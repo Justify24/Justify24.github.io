@@ -1,0 +1,293 @@
+@layer reset, base, components, preflights, default, shortcuts, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--grid-line);
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    font-size: 100%;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+@layer base {
+  :root {
+    /* Architectural Palette (WCAG AA+ verified against #f6f5f2) */
+    --bg-canvas: #f6f5f2;
+    --surface-muted: #eae8e2;
+    --surface-glass: rgba(246, 245, 242, 0.78);
+    --grid-line: #d6d4cd;
+    --ink-primary: #111110;
+    --ink-secondary: #4e4c47;
+    --ink-muted: #686660;
+    --accent-signal: #d94f2b;
+    --accent-signal-text: #b33414;
+    --white: #ffffff;
+
+    /* Fluid Utopia Typography Scale (calibrated for 1366x768 & 1440x900 above-the-fold fit) */
+    --step--1: clamp(0.75rem, 0.73rem + 0.12vi, 0.875rem);
+    --step-0: clamp(0.95rem, 0.91rem + 0.2vi, 1.0625rem);
+    --step-1: clamp(1rem, 0.95rem + 0.35vi, 1.25rem);
+    --step-2: clamp(1.35rem, 1.18rem + 0.85vi, 1.9rem);
+    --step-4: clamp(1.75rem, 1.4rem + 1.6vi, 2.75rem);
+    --step-5: clamp(1.95rem, 1.45rem + 2.4vi, 3.35rem);
+    --step-6: clamp(2.15rem, 1.55rem + 3.8vi, 5.1rem);
+
+    /* Fluid Utopia Spacing Scale */
+    --space-xs: clamp(0.5rem, 0.45rem + 0.25vi, 0.75rem);
+    --space-s: clamp(0.85rem, 0.75rem + 0.5vi, 1.25rem);
+    --space-m: clamp(1.1rem, 0.95rem + 0.9vi, 2rem);
+    --space-l: clamp(2rem, 1.6rem + 1.8vi, 3.25rem);
+    --space-xl: clamp(3rem, 2.2rem + 3.4vi, 5.5rem);
+    --space-2xl: clamp(4.5rem, 3.2rem + 5.5vi, 8.5rem);
+
+    /* Motion Curves (no generic linear/ease keywords) */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-snappy: cubic-bezier(0.87, 0, 0.13, 1);
+
+    /* Custom Cursors */
+    --cursor-default: url('/cursors/default.svg') 5 4, auto;
+    --cursor-pointer: url('/cursors/pointer.svg') 16 16, pointer;
+    --cursor-active: url('/cursors/active.svg') 16 16, pointer;
+    --cursor-grab: url('/cursors/grab.svg') 16 16, grab;
+    --cursor-grabbing: url('/cursors/grabbing.svg') 16 16, grabbing;
+    --cursor-special: url('/cursors/special.svg') 16 16, default;
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+      cursor: var(--cursor-default);
+    }
+
+    a,
+    button,
+    [role='button'] {
+      cursor: var(--cursor-pointer);
+    }
+
+    a:active,
+    button:active {
+      cursor: var(--cursor-active);
+    }
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: rgba(17, 17, 16, 0.12);
+  }
+
+  ::selection {
+    background-color: var(--ink-primary);
+    color: var(--bg-canvas);
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-signal-text);
+    outline-offset: 3px;
+  }
+
+  section[id],
+  footer[id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+@layer components {
+  .container-shell {
+    width: 100%;
+    padding-inline: var(--space-m);
+    margin-inline: auto;
+  }
+
+  .type-display {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: var(--step-6);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .type-subheading {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: var(--step-5);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .type-subtitle {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .type-opening {
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  /* Do not set font-size here so Tailwind/UnoCSS text-xs / text-[11px] utilities govern size and leading cleanly */
+  .type-mono-meta {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .text-signal-aa {
+    color: var(--accent-signal-text);
+  }
+
+  .text-muted-aa {
+    color: var(--ink-muted);
+  }
+
+  .text-secondary-aa {
+    color: var(--ink-secondary);
+  }
+
+  .glass-box {
+    position: relative;
+    background-color: var(--surface-glass);
+    border: 1px solid var(--grid-line);
+  }
+
+  .crosshair-mark {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+  }
+
+  .crosshair-mark::before,
+  .crosshair-mark::after {
+    content: '';
+    position: absolute;
+    background-color: var(--ink-primary);
+  }
+
+  .crosshair-mark::before {
+    top: 5px;
+    left: 0;
+    width: 11px;
+    height: 1px;
+  }
+
+  .crosshair-mark::after {
+    top: 0;
+    left: 5px;
+    width: 1px;
+    height: 11px;
+  }
+
+  .cursor-grab-surface {
+    cursor: var(--cursor-grab);
+  }
+
+  .cursor-grab-surface:active {
+    cursor: var(--cursor-grabbing);
+  }
+
+  .cursor-special-char {
+    cursor: var(--cursor-special);
+  }
+
+  /* Vue Route/Panel Transitions (GPU composite only) */
+  .panel-fade-enter-active,
+  .panel-fade-leave-active {
+    transition: opacity 0.25s var(--ease-out-expo), transform 0.25s var(--ease-out-expo),
+      filter 0.25s var(--ease-out-expo);
+  }
+
+  .panel-fade-enter-from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    filter: blur(4px);
+  }
+
+  .panel-fade-leave-to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
