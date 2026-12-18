@@ -76,28 +76,43 @@ async function handleSubmit() {
   isSubmitting.value = true
 
   try {
+    const formData = new FormData()
+    formData.append('name', trimmedName)
+    formData.append('email', trimmedEmail)
+    formData.append('_replyto', trimmedEmail)
+    formData.append('_subject', `[Portofolio] ${scope.value} — ${trimmedName}`)
+    formData.append('topik', scope.value)
+    formData.append('pesan', trimmedNotes)
+    formData.append('_template', 'table')
+    formData.append('_captcha', 'false')
+    formData.append('_honey', '')
+    if (typeof window !== 'undefined') {
+      formData.append('_url', window.location.href)
+    }
+
     const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        name: trimmedName,
-        email: trimmedEmail,
-        _replyto: trimmedEmail,
-        _subject: `[Portofolio] ${scope.value} — ${trimmedName}`,
-        topik: scope.value,
-        pesan: trimmedNotes,
-        _template: 'table',
-        _captcha: 'false',
-        _honey: '',
-      }),
+      body: formData,
     })
 
-    const data = (await res.json().catch(() => null)) as { success?: boolean | string } | null
+    const data = (await res.json().catch(() => null)) as {
+      success?: boolean | string
+      message?: string
+    } | null
     if (!res.ok || data?.success === false || data?.success === 'false') {
-      throw new Error('Request failed')
+      const msg = data?.message ?? ''
+      if (/activat/i.test(msg)) {
+        errorMsg.value = `Email aktivasi FormSubmit sudah dikirim ke ${PROFILE.email}. Silakan cek inbox/Spam lalu klik "Activate Form", setelah itu coba kirim lagi.`
+      } else if (msg) {
+        errorMsg.value = `Gagal mengirim pesan (${msg}). Silakan coba lagi atau kirim langsung via Email / WhatsApp.`
+      } else {
+        errorMsg.value =
+          'Gagal mengirim pesan secara otomatis. Silakan coba lagi atau kirim langsung via Email / WhatsApp.'
+      }
+      return
     }
 
     name.value = ''
